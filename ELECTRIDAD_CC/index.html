@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tecnología e Ingeniería I · 1.º Bachillerato</title>
+<style>
+  :root{
+    --azul:#1f3a68; --azul2:#2c5aa0; --naranja:#d9822b; --verde:#2e8b57;
+    --ev1:#1f3a68; --ev2:#d9822b; --ev3:#2e8b57;
+    --fondo:#f4f6fa; --texto:#1d2533; --suave:#5d6879; --borde:#dde3ec;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);line-height:1.55;width:100%}
+  header{background:linear-gradient(120deg,var(--azul),var(--azul2));color:#fff;padding:26px 32px 0}
+  header .sub{opacity:.85}
+  header h1{margin:4px 0 4px;font-size:1.9rem}
+  .tabs{display:flex;gap:4px;margin-top:20px;flex-wrap:wrap}
+  .tab{background:rgba(255,255,255,.14);color:#fff;border:none;padding:11px 20px;border-radius:10px 10px 0 0;cursor:pointer;font-size:.98rem;font-weight:600}
+  .tab.sel{background:var(--fondo);color:var(--azul)}
+  main{padding:24px 32px 40px;width:100%}
+  section{display:none}
+  section.ver{display:block}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .ev{background:#fff;border:1px solid var(--borde);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .ev>h2{margin:0;color:#fff;padding:14px 18px;font-size:1.15rem}
+  .ev .cuerpo{padding:14px 18px;flex:1}
+  .tema{border:1px solid var(--borde);border-radius:10px;padding:12px 14px;margin-bottom:12px;background:#fcfdff}
+  .tema h3{margin:0 0 4px;font-size:1.02rem}
+  .tema p{margin:4px 0 8px;font-size:.9rem;color:var(--suave)}
+  .estado{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 9px;border-radius:10px;text-transform:uppercase;letter-spacing:.04em}
+  .e-disp{background:#dff3e7;color:#1e6b40}
+  .e-des{background:#fff0dd;color:#9a5a12}
+  .e-prox{background:#eceff4;color:#5d6879}
+  .e-prop{background:#f3e8fb;color:#6c3a8f}
+  .btn{display:inline-block;border:none;border-radius:8px;padding:8px 14px;font-size:.9rem;cursor:pointer;font-weight:600;text-decoration:none;background:var(--azul2);color:#fff}
+  .btn.off{background:#cfd6e1;color:#5d6879;cursor:default}
+  .proy-mini{margin-top:auto;border-top:1px dashed var(--borde);padding:12px 18px;background:#fafbfd;font-size:.92rem}
+  .tarjeta{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:22px 26px;margin-bottom:20px}
+  .tarjeta h2{margin-top:0}
+  .subtabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .subtab{border:2px solid var(--borde);background:#fff;border-radius:22px;padding:8px 16px;cursor:pointer;font-weight:600;color:var(--suave)}
+  .subtab.sel{color:#fff}
+  .ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0 18px}
+  .ficha div{background:#f4f7fc;border-radius:10px;padding:10px 14px}
+  .ficha b{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;color:var(--suave)}
+  table.t{border-collapse:collapse;width:100%;margin:10px 0;font-size:.9rem}
+  table.t th,table.t td{border:1px solid var(--borde);padding:8px 10px;text-align:left;vertical-align:top}
+  table.t th{background:#eef2f8;color:var(--azul)}
+  .fases{counter-reset:f;list-style:none;padding:0}
+  .fases li{counter-increment:f;position:relative;padding:8px 10px 8px 46px;margin-bottom:8px;background:#fafbfd;border:1px solid var(--borde);border-radius:10px}
+  .fases li::before{content:counter(f);position:absolute;left:10px;top:8px;width:26px;height:26px;border-radius:50%;color:#fff;background:var(--c,#2c5aa0);text-align:center;font-weight:700;line-height:26px}
+  .nota{background:#fff7ec;border-left:4px solid var(--naranja);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0}
+  .pendiente{background:#fbf3ff;border:2px dashed #b48ad1;padding:10px 14px;border-radius:10px;color:#5b3a78;margin:12px 0}
+  .quesito{display:flex;gap:26px;align-items:center;flex-wrap:wrap}
+  .leyenda div{display:flex;gap:10px;align-items:center;margin:8px 0;font-size:1.02rem}
+  .leyenda span{width:18px;height:18px;border-radius:4px;display:inline-block}
+  footer{text-align:center;padding:16px;color:var(--suave);font-size:.85rem;border-top:1px solid var(--borde);background:#fff}
+  .sello{background:none;border:none;color:var(--suave);cursor:pointer;font-size:.85rem}
+  .sello:hover{color:var(--azul)}
+  .modal-fondo{position:fixed;inset:0;background:rgba(15,25,45,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal-fondo.ver{display:flex}
+  .modal{background:#fff;border-radius:14px;padding:22px 26px;width:560px;max-width:100%;max-height:90vh;overflow:auto}
+  .modal h3{margin-top:0;color:var(--azul)}
+  .cita{font-style:italic;border-left:3px solid var(--azul2);padding-left:12px;margin:12px 0;color:#34405a}
+  @media (max-width:1000px){ .grid3{grid-template-columns:1fr} main{padding:16px} header{padding:20px 16px 0} }
+  @media print{ header .tabs,footer{display:none} section{display:block!important;break-before:page} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="sub">IES Murcia · Departamento de Tecnología</div>
+  <h1>🛠️ Tecnología e Ingeniería I</h1>
+  <div class="sub">1.º Bachillerato · Plataforma del curso</div>
+  <div class="tabs">
+    <button class="tab sel" data-sec="temas">📚 Temas</button>
+    <button class="tab" data-sec="proyectos">🚀 Proyectos</button>
+    <button class="tab" data-sec="calificacion">📊 Calificación</button>
+  </div>
+</header>
+
+<main>
+  <section id="temas" class="ver">
+    <div class="grid3" id="gridTemas"></div>
+  </section>
+
+  <section id="proyectos">
+    <div class="subtabs" id="subtabsProy"></div>
+    <div id="detalleProy"></div>
+  </section>
+
+  <section id="calificacion">
+    <div class="tarjeta">
+      <h2 style="color:var(--azul)">¿Cómo se calcula la nota de cada evaluación?</h2>
+      <div class="quesito">
+        <svg viewBox="0 0 200 200" width="220" height="220" id="quesito"></svg>
+        <div class="leyenda">
+          <div><span style="background:var(--azul2)"></span><b>30 %</b> Examen parcial</div>
+          <div><span style="background:var(--naranja)"></span><b>40 %</b> Examen de evaluación (todo lo visto en la evaluación)</div>
+          <div><span style="background:var(--verde)"></span><b>30 %</b> Proyecto: entrega, presentación y defensa</div>
+        </div>
+      </div>
+      <table class="t" style="margin-top:20px">
+        <tr><th>Evaluación</th><th>Proyecto</th><th>Modalidad</th></tr>
+        <tr><td>1.ª</td><td>Del origen al residuo: ciclo de vida de un producto</td><td>👥 En pareja</td></tr>
+        <tr><td>2.ª</td><td>Energía sobre ruedas: instalación eléctrica de 12 V</td><td>👤 Individual</td></tr>
+        <tr><td>3.ª</td><td>Sistema automático programado</td><td>👥 En pareja</td></tr>
+      </table>
+      <div class="nota">Lo explicado en clase es siempre la referencia principal. Esta plataforma es un apoyo para estudiar y practicar.</div>
+      <div class="nota"><b>Uso de la inteligencia artificial:</b> se puede usar como apoyo, comprobando siempre los datos e indicando en el trabajo para qué se ha usado y cómo.</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <button class="sello" id="btnSello"><span style="font-size:1rem;margin-right:4px">✝</span>Una inspiración, un don y un servicio</button>
+</footer>
+
+<div class="modal-fondo" id="modalSello">
+  <div class="modal">
+    <h3>✝ Una inspiración, un don y un servicio</h3>
+    <div id="txtDedicatoria"></div>
+    <div style="text-align:right;margin-top:10px"><button class="btn" id="cerrarSello">Cerrar</button></div>
+  </div>
+</div>
+
+<script>
+/* ========================= CONFIGURACIÓN =========================
+   Enlaces a las plataformas de cada tema. Deja '' si aún no existe.
+   ================================================================= */
+const DEDICATORIA = `
+  <p>Esta herramienta está dedicada a Dios, fuente de todo don.</p>
+  <p class="cita">«Toda buena dádiva y todo don perfecto desciende de lo alto, del Padre de las luces, en el cual no hay mudanza, ni sombra de variación.»<br>— Santiago 1,17</p>
+  <p class="cita">«Cada uno según el don que ha recibido, minístrelo a los otros, como buenos administradores de la multiforme gracia de Dios.»<br>— 1 Pedro 4,10</p>
+`;
+
+const EVALUACIONES = [
+  { nombre:'1.ª evaluación', color:'var(--ev1)', temas:[
+    { titulo:'🧱 Materiales técnicos y ensayos', desc:'Propiedades, unidades y conversiones, ensayos de dureza y tracción.', estado:'disp', enlace:'' },
+    { titulo:'⚙️ Mecanismos', desc:'Transmisión y transformación de movimiento: teoría, cuaderno y problemas.', estado:'disp', enlace:'' }
+  ], proyecto:0 },
+  { nombre:'2.ª evaluación', color:'var(--ev2)', temas:[
+    { titulo:'⚡ Electricidad: corriente continua', desc:'Magnitudes, ley de Ohm, asociaciones, potencia y energía, Kirchhoff, mallas y máquinas de CC.', estado:'des', enlace:'tema-electricidad.html' },
+    { titulo:'🔌 Electrónica básica', desc:'Componentes electrónicos y circuitos básicos.', estado:'prop', enlace:'' }
+  ], proyecto:1 },
+  { nombre:'3.ª evaluación', color:'var(--ev3)', temas:[
+    { titulo:'💻 Sistemas informáticos y programación', desc:'Algoritmos, diagramas de flujo y programación de microcontroladores.', estado:'prop', enlace:'' },
+    { titulo:'🤖 Sistemas automáticos y control', desc:'Sensores, actuadores, lazo abierto y lazo cerrado.', estado:'prop', enlace:'' }
+  ], proyecto:2 }
+];
+
+const ESTADOS = {
+  disp:{txt:'Disponible', cls:'e-disp'},
+  des:{txt:'En desarrollo', cls:'e-des'},
+  prox:{txt:'Próximamente', cls:'e-prox'},
+  prop:{txt:'Propuesta', cls:'e-prop'}
+};
+
+const NIVELES = ['Excelente (10–9)', 'Notable (8–7)', 'Suficiente (6–5)', 'Insuficiente (4–0)'];
+
+const PROYECTOS = [
+{ titulo:'Del origen al residuo', subtitulo:'Ciclo de vida de un producto', evaluacion:'1.ª evaluación', color:'var(--ev1)',
+  modalidad:'👥 En pareja', peso:'30 % de la evaluación', trabajo:'Últimos 15 minutos de cada clase',
+  producto:'Presentación oral con soporte visual y defensa ante el profesor',
+  reto:'Elegid un producto tecnológico real y contad su vida completa: de qué está hecho y por qué, cómo se fabrica, cómo funciona por dentro, cómo se usa y qué ocurre con él cuando deja de servir.',
+  fases:[
+    'Elección del producto y reparto de tareas en la pareja.',
+    'Materiales: qué materiales lo forman y qué propiedades justifican su elección (relacionadlo con los ensayos estudiados).',
+    'Fabricación: procesos de conformado, unión y acabado.',
+    'Funcionamiento: mecanismos que incorpora y cómo transmiten o transforman el movimiento.',
+    'Uso, mantenimiento y vida útil.',
+    'Fin de vida: reutilización, reparación, reciclaje e impacto ambiental (economía circular).',
+    'Presentación oral y defensa: ambos miembros exponen y responden preguntas.'
+  ],
+  rubrica:[
+    ['Materiales y fabricación', 25, ['Identifica todos los materiales y justifica su elección con propiedades y datos técnicos.', 'Identifica los materiales principales y justifica la mayoría.', 'Identifica algunos materiales con justificación básica.', 'Errores importantes o sin justificar.']],
+    ['Funcionamiento y mecanismos', 20, ['Explica con precisión los mecanismos con vocabulario técnico y esquemas.', 'Explica los mecanismos principales con pequeños errores.', 'Descripción general sin detalle técnico.', 'No explica el funcionamiento o lo hace con errores graves.']],
+    ['Ciclo de vida y sostenibilidad', 20, ['Analiza todas las etapas y propone mejoras sostenibles razonadas.', 'Analiza todas las etapas con alguna propuesta.', 'Analiza parte de las etapas.', 'Análisis muy incompleto.']],
+    ['Presentación y soporte visual', 15, ['Estructura clara, imágenes y esquemas propios, fuentes citadas.', 'Bien estructurada, cita la mayoría de fuentes.', 'Estructura mejorable o exceso de texto.', 'Desordenada o sin fuentes.']],
+    ['Exposición oral y defensa', 20, ['Ambos dominan todo el trabajo y responden con seguridad.', 'Responden bien a la mayoría de preguntas.', 'Dependencia del soporte; respuestas parciales.', 'No son capaces de defender el trabajo.']]
+  ]
+},
+{ titulo:'Energía sobre ruedas', subtitulo:'Instalación eléctrica de 12 V en corriente continua', evaluacion:'2.ª evaluación', color:'var(--ev2)',
+  modalidad:'👤 Individual', peso:'30 % de la evaluación', trabajo:'Clase y casa',
+  producto:'Informe técnico, esquema y simulación del circuito, y defensa individual',
+  reto:'Diseña la instalación eléctrica de 12 V de una furgoneta camper, una caravana o una pequeña caseta aislada alimentada por batería. Tiene que funcionar, ser segura y justificarse con cálculos.',
+  fases:[
+    'Inventario de receptores: iluminación, nevera, cargadores, bomba de agua… con su potencia y horas de uso diarias.',
+    'Cálculos de cada receptor: intensidad, resistencia equivalente y potencia (ley de Ohm y P = V·I).',
+    'Balance energético: energía diaria (Wh) y capacidad de batería necesaria (Ah) para la autonomía elegida.',
+    'Conductores y protecciones: sección de los cables (R = ρ·L/S y caída de tensión) y elección de fusibles.',
+    'Esquema eléctrico con simbología normalizada.',
+    'Simulación del circuito (Falstad o Tinkercad) y comprobación con las leyes de Kirchhoff de un circuito de dos mallas de la instalación (p. ej., batería y placa solar).',
+    'Informe técnico y defensa individual.'
+  ],
+  rubrica:[
+    ['Cálculos eléctricos', 30, ['Todos los cálculos correctos, con fórmula, sustitución y unidades.', 'Cálculos correctos con errores menores.', 'Algunos cálculos correctos; faltan unidades o pasos.', 'Errores graves o cálculos ausentes.']],
+    ['Balance energético y batería', 15, ['Balance completo y batería bien dimensionada y justificada.', 'Balance correcto con pequeñas omisiones.', 'Balance incompleto.', 'Sin balance o incoherente.']],
+    ['Conductores y seguridad', 15, ['Secciones y fusibles calculados y justificados.', 'Elección correcta con justificación parcial.', 'Elección sin cálculo.', 'No contempla la seguridad.']],
+    ['Esquema y simulación', 20, ['Esquema normalizado completo; simulación que coincide con los cálculos y verificación con Kirchhoff.', 'Esquema correcto y simulación con pequeñas diferencias.', 'Esquema con errores o simulación incompleta.', 'Sin esquema o sin simulación.']],
+    ['Informe y defensa', 20, ['Informe claro y riguroso; defiende todas las decisiones.', 'Informe bien organizado; defiende la mayoría.', 'Informe mejorable; dudas en la defensa.', 'No es capaz de explicar su diseño.']]
+  ]
+},
+{ titulo:'Sistema automático programado', subtitulo:'Sensor → control → actuador', evaluacion:'3.ª evaluación', color:'var(--ev3)',
+  modalidad:'👥 En pareja', peso:'30 % de la evaluación', trabajo:'Clase (aula de informática / taller)',
+  producto:'Prototipo o simulación funcionando, código comentado y defensa',
+  reto:'Diseñad y programad un sistema automático que resuelva un problema real: un invernadero que riega solo, un aparcamiento que cuenta plazas, un alumbrado que se enciende cuando hace falta…',
+  fases:[
+    'Definición del problema y diagrama de bloques (entrada, control, salida).',
+    'Elección de sensores y actuadores; sistema en lazo abierto o en lazo cerrado.',
+    'Algoritmo y diagrama de flujo.',
+    'Programación del microcontrolador (Arduino, micro:bit o Tinkercad Circuits).',
+    'Montaje o simulación y pruebas.',
+    'Análisis de consumo y sostenibilidad del sistema.',
+    'Demostración y defensa: ambos miembros explican el código y el funcionamiento.'
+  ],
+  rubrica:[
+    ['Diseño del sistema', 20, ['Diagrama de bloques completo; elección de sensores y actuadores justificada.', 'Diseño correcto con justificación parcial.', 'Diseño básico.', 'Diseño incompleto o incoherente.']],
+    ['Algoritmo y programación', 30, ['Código correcto, estructurado y comentado; diagrama de flujo coherente.', 'Código funcional con comentarios parciales.', 'Funciona parcialmente.', 'No funciona.']],
+    ['Funcionamiento', 20, ['Cumple todos los requisitos de forma fiable.', 'Cumple casi todos los requisitos.', 'Cumple los requisitos básicos.', 'No cumple los requisitos.']],
+    ['Consumo y sostenibilidad', 10, ['Calcula el consumo y propone mejoras.', 'Calcula el consumo.', 'Estimación sin cálculo.', 'No lo analiza.']],
+    ['Demostración y defensa', 20, ['Ambos explican cualquier parte del código con seguridad.', 'Explican la mayoría.', 'Solo uno domina el proyecto.', 'No son capaces de explicarlo.']]
+  ]
+}
+];
+
+/* ============================ RENDER ============================ */
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function pintarTemas(){
+  document.getElementById('gridTemas').innerHTML = EVALUACIONES.map(ev => {
+    const p = PROYECTOS[ev.proyecto];
+    return `<div class="ev"><h2 style="background:${ev.color}">${esc(ev.nombre)}</h2><div class="cuerpo">` +
+      ev.temas.map(t => {
+        const e = ESTADOS[t.estado];
+        const boton = t.enlace
+          ? `<a class="btn" href="${esc(t.enlace)}" target="_blank" rel="noopener">Abrir plataforma →</a>`
+          : `<span class="btn off">${t.estado === 'disp' ? 'Enlace pendiente' : 'Aún no disponible'}</span>`;
+        return `<div class="tema"><span class="estado ${e.cls}">${e.txt}</span><h3>${esc(t.titulo)}</h3><p>${esc(t.desc)}</p>${boton}</div>`;
+      }).join('') +
+      `</div><div class="proy-mini">🚀 <b>Proyecto:</b> ${esc(p.titulo)} · ${p.modalidad}<br>
+        <a href="#" data-proy="${ev.proyecto}" style="color:${ev.color};font-weight:600">Ver proyecto →</a></div></div>`;
+  }).join('');
+}
+
+let proySel = 0;
+function pintarProyectos(){
+  document.getElementById('subtabsProy').innerHTML = PROYECTOS.map((p, i) =>
+    `<button class="subtab ${i === proySel ? 'sel' : ''}" data-ps="${i}" style="${i === proySel ? 'background:' + p.color + ';' : ''}border-color:${p.color}">${esc(p.evaluacion)} · ${esc(p.titulo)}</button>`).join('');
+  const p = PROYECTOS[proySel];
+  const total = p.rubrica.reduce((s, r) => s + r[1], 0);
+  let rub = `<table class="t"><tr><th>Criterio</th><th>Peso</th>${NIVELES.map(n => `<th>${n}</th>`).join('')}</tr>`;
+  p.rubrica.forEach(r => { rub += `<tr><td><b>${esc(r[0])}</b></td><td style="white-space:nowrap">${r[1]} %</td>${r[2].map(d => `<td>${esc(d)}</td>`).join('')}</tr>`; });
+  rub += `<tr><th>Total</th><th style="white-space:nowrap">${total} %</th><th colspan="4"></th></tr></table>`;
+  document.getElementById('detalleProy').innerHTML = `<div class="tarjeta" style="border-top:6px solid ${p.color}">
+    <h2 style="color:${p.color}">🚀 ${esc(p.titulo)}</h2>
+    <div style="font-size:1.05rem;color:var(--suave);margin-top:-8px">${esc(p.subtitulo)}</div>
+    <div class="ficha">
+      <div><b>Evaluación</b>${esc(p.evaluacion)}</div>
+      <div><b>Modalidad</b>${p.modalidad}</div>
+      <div><b>Peso</b>${esc(p.peso)}</div>
+      <div><b>Cuándo se trabaja</b>${esc(p.trabajo)}</div>
+      <div><b>Producto final</b>${esc(p.producto)}</div>
+    </div>
+    <h3>🎯 El reto</h3><p>${esc(p.reto)}</p>
+    <h3>🧭 Fases</h3><ol class="fases" style="--c:${p.color}">${p.fases.map(f => `<li>${esc(f)}</li>`).join('')}</ol>
+    <h3>📋 Rúbrica de evaluación</h3>${rub}
+    <div class="nota"><b>Defensa:</b> el profesor puede preguntar a cualquier miembro por cualquier parte del trabajo. La nota de la defensa es individual.</div>
+  </div>`;
+}
+
+function pintarQuesito(){
+  const datos = [[30,'#2c5aa0'],[40,'#d9822b'],[30,'#2e8b57']];
+  let a0 = -Math.PI / 2, s = '';
+  datos.forEach(([v, c]) => {
+    const a1 = a0 + v / 100 * 2 * Math.PI;
+    const x0 = 100 + 90 * Math.cos(a0), y0 = 100 + 90 * Math.sin(a0);
+    const x1 = 100 + 90 * Math.cos(a1), y1 = 100 + 90 * Math.sin(a1);
+    const am = (a0 + a1) / 2;
+    s += `<path d="M100 100 L${x0.toFixed(2)} ${y0.toFixed(2)} A90 90 0 ${v > 50 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z" fill="${c}" stroke="#fff" stroke-width="3"/>`;
+    s += `<text x="${(100 + 55 * Math.cos(am)).toFixed(1)}" y="${(100 + 55 * Math.sin(am) + 6).toFixed(1)}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${v} %</text>`;
+    a0 = a1;
+  });
+  document.getElementById('quesito').innerHTML = s;
+}
+
+function verSeccion(id){
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('ver', s.id === id));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('sel', t.dataset.sec === id));
+}
+
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => verSeccion(t.dataset.sec)));
+document.getElementById('gridTemas').addEventListener('click', e => {
+  const a = e.target.closest('[data-proy]');
+  if (!a) return;
+  e.preventDefault();
+  proySel = +a.dataset.proy; pintarProyectos(); verSeccion('proyectos'); window.scrollTo({top:0});
+});
+document.getElementById('subtabsProy').addEventListener('click', e => {
+  const b = e.target.closest('[data-ps]');
+  if (!b) return;
+  proySel = +b.dataset.ps; pintarProyectos();
+});
+
+document.getElementById('txtDedicatoria').innerHTML = DEDICATORIA;
+const modal = document.getElementById('modalSello');
+document.getElementById('btnSello').addEventListener('click', () => modal.classList.add('ver'));
+document.getElementById('cerrarSello').addEventListener('click', () => modal.classList.remove('ver'));
+modal.addEventListener('click', e => { if (e.target === modal) modal.classList.remove('ver'); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') modal.classList.remove('ver'); });
+
+pintarTemas(); pintarProyectos(); pintarQuesito();
+</script>
+</body>
+</html>
