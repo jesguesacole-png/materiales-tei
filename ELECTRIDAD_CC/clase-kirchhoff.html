@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clase · Leyes de Kirchhoff · TeI I</title>
+<style>
+  :root{
+    --azul:#1f3a68; --azul2:#2c5aa0; --naranja:#d9822b; --verde:#2e8b57; --morado:#7b3fa0; --rojo:#c0392b;
+    --fondo:#f4f6fa; --texto:#1d2533; --suave:#5d6879; --borde:#dde3ec;
+    --r1:#2c5aa0; --r2:#2e8b57; --r3:#7b3fa0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%}
+  body{font-family:"Segoe UI",Roboto,Arial,sans-serif;background:var(--fondo);color:var(--texto);width:100%;display:flex;flex-direction:column;min-height:100vh}
+  header.barra{display:flex;align-items:center;gap:14px;padding:8px 20px;background:var(--azul);color:#fff;flex-wrap:wrap}
+  header.barra .tit{font-weight:700;font-size:1rem}
+  header.barra .sp{flex:1}
+  header.barra button{background:rgba(255,255,255,.14);border:none;color:#fff;border-radius:8px;padding:7px 12px;font-size:.9rem;cursor:pointer;font-weight:600}
+  header.barra button:hover{background:rgba(255,255,255,.26)}
+  #reloj{font-variant-numeric:tabular-nums;opacity:.9}
+  .progreso{height:5px;background:#dfe5ee}
+  .progreso div{height:100%;background:var(--naranja);width:0;transition:width .3s}
+  main{flex:1;position:relative;padding:22px 36px 12px;width:100%}
+  section.slide{display:none;animation:entra .25s ease}
+  section.slide.activa{display:block}
+  @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  h1{font-size:2.6rem;color:var(--azul);margin:.2em 0}
+  h2{font-size:2rem;color:var(--azul);margin:.1em 0 .5em}
+  h3{font-size:1.35rem;color:var(--azul2);margin:.6em 0 .3em}
+  p,li{font-size:1.3rem;line-height:1.5}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:start}
+  .grid2.s{grid-template-columns:1.1fr .9fr}
+  .caja{background:#fff;border:1px solid var(--borde);border-radius:14px;padding:16px 22px;margin:10px 0;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .def{border-left:7px solid var(--azul2)}
+  .ley{border-left:7px solid var(--naranja);background:#fff8ef}
+  .clave{border-left:7px solid var(--verde);background:#f0f8f3}
+  .ojo{border-left:7px solid var(--rojo);background:#fdf2f1}
+  .formula{font-family:"Cambria Math",Cambria,Georgia,serif;font-size:1.7rem;text-align:center;margin:10px 0;color:var(--azul)}
+  .eq{font-family:"Cambria Math",Cambria,Georgia,serif;font-size:1.45rem;margin:6px 0;line-height:1.6}
+  .eq .t1{color:var(--r1);font-weight:700}
+  .eq .t2{color:var(--r2);font-weight:700}
+  .eq .t3{color:var(--r3);font-weight:700}
+  .eq .e{color:var(--naranja);font-weight:700}
+  .grande{font-size:1.5rem}
+  .chip{display:inline-block;padding:3px 12px;border-radius:20px;color:#fff;font-weight:700;font-size:1rem}
+  .paso{opacity:0;visibility:hidden;transition:opacity .35s}
+  .paso.ver{opacity:1;visibility:visible}
+  svg.circ{width:100%;height:auto;max-height:62vh;background:#fff;border:1px solid var(--borde);border-radius:14px}
+  .hl{display:none}
+  svg.show-nudos .hl-nudos, svg.show-ramas .hl-ramas, svg.show-mallas .hl-mallas, svg.show-sol .hl-sol,
+  svg.show-m1 .hl-m1, svg.show-m2 .hl-m2, svg.show-nA .hl-nA{display:inline}
+  .pulso{animation:pulso 1.2s ease-in-out infinite}
+  @keyframes pulso{0%,100%{r:13}50%{r:19}}
+  table.t{border-collapse:collapse;width:100%;font-size:1.08rem;background:#fff}
+  table.t th,table.t td{border:1px solid #c8d2e0;padding:8px 10px;text-align:left;vertical-align:middle}
+  table.t th{background:#eef2f8;color:var(--azul)}
+  .contar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+  .contar div{background:#fff;border:2px solid var(--borde);border-radius:12px;padding:8px;text-align:center;font-size:1.2rem}
+  .contar b{display:block;font-size:2rem;color:var(--azul)}
+  .pista{font-size:1rem;color:var(--suave)}
+  .notas{position:fixed;right:16px;bottom:16px;width:430px;max-width:calc(100% - 32px);max-height:55vh;overflow:auto;background:#fffbea;border:2px solid #e8c547;border-radius:12px;padding:12px 16px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:none;z-index:20;font-size:.98rem}
+  .notas.ver{display:block}
+  .notas h4{margin:0 0 6px;color:#8a6d00}
+  .notas p,.notas li{font-size:.98rem;margin:4px 0}
+  nav.pie{display:flex;justify-content:space-between;align-items:center;padding:8px 24px;gap:10px}
+  nav.pie button{border:none;border-radius:10px;padding:11px 20px;font-size:1.05rem;font-weight:700;cursor:pointer}
+  #btnAnt{background:#e3e8f0;color:var(--texto)}
+  #btnSig{background:var(--naranja);color:#fff}
+  #infoPaso{color:var(--suave);font-size:.95rem}
+  .portada{display:flex;flex-direction:column;justify-content:center;min-height:62vh}
+  .portada .sub{font-size:1.4rem;color:var(--suave)}
+  .objetivos li{font-size:1.35rem;margin:6px 0}
+  @media (max-width:1000px){ .grid2,.grid2.s{grid-template-columns:1fr} h1{font-size:2rem} h2{font-size:1.6rem} p,li{font-size:1.1rem} main{padding:16px} }
+  @media print{ header.barra,nav.pie,.progreso,.notas,.fe-foot{display:none!important} section.slide{display:block!important;break-after:page} .paso{opacity:1;visibility:visible} .hl{display:inline!important} }
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <span class="tit">⚡ TeI I · Electricidad · Leyes de Kirchhoff</span>
+  <span class="sp"></span>
+  <span id="reloj" title="Tiempo de clase (empieza con el primer avance)">⏱ 00:00</span>
+  <button id="btnNotas" title="Notas del profesor (tecla N)">📝 Notas</button>
+  <button id="btnPantalla" title="Pantalla completa (tecla F)">⛶ Pantalla completa</button>
+</header>
+<div class="progreso"><div id="barra"></div></div>
+
+<main id="main">
+
+<!-- 1 · PORTADA -->
+<section class="slide" data-notas="<b>1 min.</b> Presentar el objetivo. Hoy solo dos leyes y un método; mañana, muchos problemas.">
+  <div class="portada">
+    <div class="sub">Tecnología e Ingeniería I · 1.º Bachillerato · Unidad 3: Electricidad</div>
+    <h1>Leyes de Kirchhoff</h1>
+    <div class="sub">Nudos, ramas y mallas · Resolución de circuitos con varias mallas</div>
+    <div class="caja clave" style="margin-top:26px">
+      <b class="grande">Al terminar la clase sabrás:</b>
+      <ul class="objetivos">
+        <li>Reconocer los <b>nudos</b>, las <b>ramas</b> y las <b>mallas</b> de un circuito.</li>
+        <li>Enunciar y aplicar las <b>dos leyes de Kirchhoff</b>.</li>
+        <li>Resolver un circuito de <b>dos mallas</b> paso a paso.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 2 · ¿POR QUÉ? -->
+<section class="slide" data-notas="<b>3 min.</b> Pregunta abierta a la clase. Que intenten asociar R1, R2 y R3. Conclusión: con dos pilas en ramas distintas no hay serie ni paralelo «limpio». Necesitamos un método general.">
+  <h2>¿Podemos resolver este circuito con lo que ya sabemos?</h2>
+  <div class="grid2 s">
+    <div id="c-intro"></div>
+    <div>
+      <div class="caja">
+        <p>Sabemos usar la <b>ley de Ohm</b> (V = I · R) y <b>asociar resistencias</b> en serie y en paralelo.</p>
+        <p class="grande">¿Cuánta corriente pasa por cada resistencia?</p>
+      </div>
+      <div class="caja ojo paso">
+        <p><b>No podemos asociarlas:</b> R₁, R₂ y R₃ no están ni en serie ni en paralelo, porque hay <b>generadores en ramas distintas</b>.</p>
+      </div>
+      <div class="caja clave paso">
+        <p>Necesitamos un <b>método general</b> que sirva para cualquier circuito: las <b>leyes de Kirchhoff</b> (Gustav Kirchhoff, 1845).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 · NUDO, RAMA, MALLA -->
+<section class="slide" data-svg="c-partes" data-notas="<b>7 min.</b> Ir revelando: nudos → ramas → mallas. Insistir: un punto donde se unen solo 2 cables NO es un nudo. Por una rama circula UNA sola intensidad (todo lo que hay en ella está en serie). Mallas independientes: las «ventanas» del circuito.">
+  <h2>Las partes de un circuito</h2>
+  <div class="grid2 s">
+    <div id="c-partes"></div>
+    <div>
+      <div class="caja def paso" data-hl="nudos">
+        <h3>🔴 Nudo</h3>
+        <p>Punto donde se unen <b>tres o más</b> conductores. Aquí: <b>A</b> y <b>B</b>.</p>
+      </div>
+      <div class="caja def paso" data-hl="ramas">
+        <h3>🟦 Rama</h3>
+        <p>Tramo de circuito <b>entre dos nudos</b> consecutivos. Por cada rama circula <b>una sola intensidad</b>.</p>
+      </div>
+      <div class="caja def paso" data-hl="mallas">
+        <h3>🔁 Malla</h3>
+        <p>Camino <b>cerrado</b> del circuito. Usamos las mallas independientes: las «ventanas» del circuito.</p>
+      </div>
+      <div class="contar paso">
+        <div>Nudos<b>2</b></div><div>Ramas<b>3</b></div><div>Mallas<b>2</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · PRACTICA CONTAR -->
+<section class="slide" data-notas="<b>4 min.</b> 1 minuto para contar en el cuaderno. Circuito 1: no hay nudos (solo puntos de 2 cables): una sola malla y una sola intensidad → ley de Ohm generalizada. Circuito 2: igual que el del examen tipo; la pila central no cambia nada: 2 nudos, 3 ramas, 2 mallas.">
+  <h2>¡Cuenta tú! Nudos, ramas y mallas</h2>
+  <div class="grid2">
+    <div>
+      <div id="c-una"></div>
+      <div class="contar paso">
+        <div>Nudos<b>0</b></div><div>Ramas<b>1</b></div><div>Mallas<b>1</b></div>
+      </div>
+      <p class="paso pista">Sin nudos, toda la corriente es la misma: I = ΣE / ΣR. No hace falta Kirchhoff.</p>
+    </div>
+    <div>
+      <div id="c-tres"></div>
+      <div class="contar paso">
+        <div>Nudos<b>2</b></div><div>Ramas<b>3</b></div><div>Mallas<b>2</b></div>
+      </div>
+      <p class="paso pista">Una pila en la rama central no cambia el recuento: sigue habiendo 2 nudos, 3 ramas y 2 mallas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · PRIMERA LEY -->
+<section class="slide" data-notas="<b>6 min.</b> Analogía del agua en tuberías: el agua que llega a un cruce es la que sale. Hacer el ejemplo en voz alta. Pregunta de comprobación: si saliera negativo, ¿qué significa? → que va en sentido contrario.">
+  <h2>1.ª ley de Kirchhoff · Ley de los nudos</h2>
+  <div class="grid2">
+    <div>
+      <div class="caja ley">
+        <p class="grande">En un nudo, la suma de las intensidades que <b>entran</b> es igual a la suma de las intensidades que <b>salen</b>.</p>
+        <div class="formula">Σ I<sub>entran</sub> = Σ I<sub>salen</sub></div>
+        <p class="pista">Se cumple porque la carga eléctrica ni se crea ni se destruye: no se acumula en el nudo.</p>
+      </div>
+      <div class="caja paso">
+        <p>💧 Es como el agua en un cruce de tuberías: toda el agua que llega, sale.</p>
+      </div>
+    </div>
+    <div>
+      <div id="c-nudo"></div>
+      <div class="caja paso">
+        <p class="eq">Entran: 5 mA + 3 mA &nbsp;·&nbsp; Salen: 2 mA + I</p>
+        <p class="eq">5 + 3 = 2 + I &nbsp;→&nbsp; <b>I = 6 mA</b> (sale del nudo)</p>
+      </div>
+      <div class="caja ojo paso">
+        <p>Si al calcular una intensidad sale <b>negativa</b>, el valor es correcto, pero su <b>sentido real es el contrario</b> al que habíamos supuesto.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · SEGUNDA LEY -->
+<section class="slide" data-notas="<b>8 min.</b> Clave de toda la clase: los signos. Dibujar en la pizarra la flecha de recorrido atravesando una pila: si entra por el − y sale por el +, suma. Resistencia compartida: R·(I propia − I vecina). Insistir en que el sentido de cada malla se elige al principio y ya no se cambia.">
+  <h2>2.ª ley de Kirchhoff · Ley de las mallas</h2>
+  <div class="grid2">
+    <div>
+      <div class="caja ley">
+        <p class="grande">En toda malla, la suma de las <b>fuerzas electromotrices</b> (pilas) es igual a la suma de las <b>caídas de tensión</b> en las resistencias.</p>
+        <div class="formula">Σ E = Σ I · R</div>
+        <p class="pista">Se cumple porque la energía se conserva: al dar una vuelta completa a la malla volvemos al mismo potencial.</p>
+      </div>
+      <div class="caja paso">
+        <h3>Antes de escribir: elige un sentido en cada malla</h3>
+        <p>Corriente de malla <b>I₁</b>, <b>I₂</b>… Normalmente, en sentido <b>horario</b>. El sentido es <b>arbitrario</b>: si nos equivocamos, la intensidad saldrá negativa.</p>
+      </div>
+    </div>
+    <div>
+      <div class="caja paso">
+        <h3>Signo de las pilas</h3>
+        <div id="c-signos"></div>
+      </div>
+      <div class="caja paso">
+        <h3>Términos de las resistencias</h3>
+        <p>Cada resistencia aporta <b>R · I</b> de la malla.</p>
+        <p>Si la resistencia es <b>compartida</b> por dos mallas: <span class="eq" style="font-size:1.25rem"><b>R · (I<sub>propia</sub> − I<sub>vecina</sub>)</b></span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · MÉTODO -->
+<section class="slide" data-notas="<b>2 min.</b> Que lo copien en el cuaderno tal cual: es el método que se pide en la tabla del examen.">
+  <h2>El método en 6 pasos ✍️ <span class="pista">(cópialo en el cuaderno)</span></h2>
+  <div class="caja clave">
+    <ol class="grande" style="margin:0;padding-left:1.4em">
+      <li class="paso">Identifica <b>nudos, ramas y mallas</b>.</li>
+      <li class="paso">Elige un <b>sentido</b> para la corriente de cada malla (I₁, I₂…).</li>
+      <li class="paso">Escribe la <b>ecuación de cada malla</b>: Σ E = Σ I · R, con el criterio de signos.</li>
+      <li class="paso"><b>Resuelve el sistema</b> de ecuaciones (reducción o sustitución).</li>
+      <li class="paso">Calcula la intensidad de la <b>rama común</b> con la <b>ley de los nudos</b>.</li>
+      <li class="paso"><b>Interpreta los signos</b> y <b>comprueba</b> el resultado en una malla.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 8 · PROBLEMA: PASOS 1-2 -->
+<section class="slide" data-svg="c-prob" data-notas="<b>3 min.</b> Leer el enunciado. Paso 1 lo dicen ellos (ya lo hemos hecho antes). Paso 2: dibujar las dos flechas horarias en la pizarra.">
+  <h2>Problema · Calcula las intensidades del circuito</h2>
+  <div class="grid2 s">
+    <div id="c-prob"></div>
+    <div>
+      <div class="caja">
+        <p><b>Datos:</b> E₁ = 12 V · E₂ = 5 V · R₁ = 2 kΩ · R₂ = 3 kΩ · R₃ = 4 kΩ</p>
+      </div>
+      <div class="caja paso" data-hl="nudos">
+        <h3>Paso 1 · Identificar</h3>
+        <p>2 nudos (A y B), 3 ramas, <b>2 mallas</b> → necesitamos <b>2 ecuaciones</b>.</p>
+      </div>
+      <div class="caja paso" data-hl="mallas">
+        <h3>Paso 2 · Sentidos elegidos</h3>
+        <p>I₁ en la malla 1 y I₂ en la malla 2, las dos en sentido <b>horario</b> ↻.</p>
+      </div>
+      <div class="caja paso">
+        <p>💡 <b>Truco de unidades:</b> si trabajamos en <b>V</b> y <b>kΩ</b>, las intensidades salen en <b>mA</b>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · PROBLEMA: PASO 3 -->
+<section class="slide" data-svg="c-prob2" data-notas="<b>7 min.</b> Recorrer cada malla con el dedo en la pantalla. Malla 1: por E1 entramos por − y salimos por + → +12. R1 solo la recorre I1; R3 es compartida → 4(I1 − I2). Malla 2: por E2 entramos por − (arriba) y salimos por + (abajo) → +5. Que los alumnos dicten la malla 2.">
+  <h2>Paso 3 · Ecuación de cada malla</h2>
+  <div class="grid2 s">
+    <div id="c-prob2"></div>
+    <div>
+      <div class="caja paso" data-hl="m1">
+        <h3 style="color:var(--r1)">Malla 1 (I₁ ↻)</h3>
+        <p class="eq">Pilas: por E₁ entramos por − y salimos por + → <span class="e">+12</span></p>
+        <p class="eq">Resistencias: <span class="t1">2·I₁</span> + <span class="t3">4·(I₁ − I₂)</span></p>
+        <p class="eq"><span class="e">12</span> = <span class="t1">2I₁</span> + <span class="t3">4(I₁ − I₂)</span> → <b>12 = 6I₁ − 4I₂</b></p>
+      </div>
+      <div class="caja paso" data-hl="m2">
+        <h3 style="color:var(--r2)">Malla 2 (I₂ ↻)</h3>
+        <p class="eq">Pilas: por E₂ entramos por − y salimos por + → <span class="e">+5</span></p>
+        <p class="eq">Resistencias: <span class="t3">4·(I₂ − I₁)</span> + <span class="t2">3·I₂</span></p>
+        <p class="eq"><span class="e">5</span> = <span class="t3">4(I₂ − I₁)</span> + <span class="t2">3I₂</span> → <b>5 = −4I₁ + 7I₂</b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · PROBLEMA: PASO 4 -->
+<section class="slide" data-notas="<b>4 min.</b> Resolver por reducción en la pizarra, despacio. Recordar que también vale sustitución o Cramer. Ambos resultados positivos → los sentidos elegidos eran los reales.">
+  <h2>Paso 4 · Resolver el sistema</h2>
+  <div class="grid2">
+    <div class="caja">
+      <p class="eq">① &nbsp; 12 = 6I₁ − 4I₂</p>
+      <p class="eq">② &nbsp; 5 = −4I₁ + 7I₂</p>
+      <div class="paso">
+        <p class="pista">Reducción: multiplicamos ① por 2 y ② por 3 para eliminar I₁</p>
+        <p class="eq">① × 2 → 24 = 12I₁ − 8I₂</p>
+        <p class="eq">② × 3 → 15 = −12I₁ + 21I₂</p>
+      </div>
+      <div class="paso">
+        <p class="eq">Sumamos: 39 = 13I₂ → <b>I₂ = 3 mA</b></p>
+      </div>
+      <div class="paso">
+        <p class="eq">En ①: 12 = 6I₁ − 4·3 → 6I₁ = 24 → <b>I₁ = 4 mA</b></p>
+      </div>
+    </div>
+    <div>
+      <div class="caja clave paso">
+        <p class="grande">I₁ = 4 mA &nbsp;y&nbsp; I₂ = 3 mA son <b>positivas</b> → los sentidos que elegimos (horarios) son los <b>sentidos reales</b>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · PROBLEMA: PASOS 5-6 -->
+<section class="slide" data-svg="c-prob3" data-notas="<b>4 min.</b> Ley de los nudos en A: llega I1 por la izquierda, se va I2 por la derecha, la diferencia baja por R3. Comprobación en la malla 1 y, si hay tiempo, en la malla 2.">
+  <h2>Pasos 5 y 6 · Rama común y comprobación</h2>
+  <div class="grid2 s">
+    <div id="c-prob3"></div>
+    <div>
+      <div class="caja paso" data-hl="nA">
+        <h3>Paso 5 · Ley de los nudos en A</h3>
+        <p class="eq">Entra I₁ = 4 mA · Sale I₂ = 3 mA · Sale I₃</p>
+        <p class="eq">4 = 3 + I₃ → <b>I₃ = 1 mA</b>, baja por R₃ (de A a B)</p>
+      </div>
+      <div class="caja paso" data-hl="sol">
+        <h3>Paso 6 · Comprobación</h3>
+        <p class="eq">Malla 1: 2·4 + 4·1 = 8 + 4 = <b>12 V</b> = E₁ ✓</p>
+        <p class="eq">Malla 2: 3·3 − 4·1 = 9 − 4 = <b>5 V</b> = E₂ ✓</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · TABLA DE RESULTADOS -->
+<section class="slide" data-notas="<b>3 min.</b> Así es la tabla del examen: sentido elegido, ecuación o valor, sentido correcto y justificación con el nudo. Que vean que cada fila puntúa.">
+  <h2>Así se entrega en el examen: la tabla de resultados</h2>
+  <table class="t">
+    <tr><th>Paso</th><th>Sentido elegido</th><th>Ecuación / Valor</th><th>Sentido correcto</th><th>Justificación (entrada / salida del nudo)</th></tr>
+    <tr class="paso"><td>1. Ecuación de la malla 1</td><td>Horario ↻</td><td>12 = 6I₁ − 4I₂</td><td>—</td><td>E₁ se recorre de − a +: suma</td></tr>
+    <tr class="paso"><td>2. Ecuación de la malla 2</td><td>Horario ↻</td><td>5 = −4I₁ + 7I₂</td><td>—</td><td>E₂ se recorre de − a +: suma</td></tr>
+    <tr class="paso"><td>3. Intensidad 1</td><td>Horario ↻</td><td>I₁ = 4 mA</td><td>Horario ✓</td><td>Positiva: el sentido elegido es el real. Entra en el nudo A</td></tr>
+    <tr class="paso"><td>4. Intensidad 2</td><td>Horario ↻</td><td>I₂ = 3 mA</td><td>Horario ✓</td><td>Positiva: el sentido elegido es el real. Sale del nudo A</td></tr>
+    <tr class="paso"><td>5. Intensidad 3</td><td>De A a B ↓</td><td>I₃ = I₁ − I₂ = 1 mA</td><td>De A a B ✓</td><td>En A: entra I₁ = salen I₂ + I₃</td></tr>
+  </table>
+</section>
+
+<!-- 13 · ¿Y SI SALE NEGATIVA? -->
+<section class="slide" data-svg="c-neg" data-notas="<b>3 min.</b> Opcional si va bien de tiempo. Mismo circuito, cambian E1 y E2 (y E2 está girada: el + arriba). Al recorrer la malla 2 en horario, entramos en E2 por el + → resta. Sale I2 negativa: NO se repite nada, solo se cambia el sentido.">
+  <h2>¿Y si una intensidad sale negativa?</h2>
+  <div class="grid2 s">
+    <div id="c-neg"></div>
+    <div>
+      <div class="caja"><p>Ahora: E₁ = 10 V y E₂ = 11 V con el <b>+ arriba</b>. Mismas resistencias.</p></div>
+      <div class="caja paso">
+        <p class="eq">Malla 1: 10 = 6I₁ − 4I₂</p>
+        <p class="eq">Malla 2: en E₂ entramos por el + → <span class="e">−11</span> = −4I₁ + 7I₂</p>
+      </div>
+      <div class="caja paso">
+        <p class="eq">Resultado: I₁ = 1 mA · <b style="color:var(--rojo)">I₂ = −1 mA</b></p>
+      </div>
+      <div class="caja ojo paso">
+        <p>I₂ negativa: su valor es <b>1 mA</b>, pero gira en sentido <b>antihorario</b>. ¡No hay que repetir el problema!</p>
+        <p class="eq">Nudo A: I₃ = I₁ − I₂ = 1 − (−1) = <b>2 mA</b> (de A a B)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 · TU TURNO -->
+<section class="slide" data-svg="c-reto" data-notas="<b>7 min.</b> Por parejas, en el cuaderno, siguiendo los 6 pasos y rellenando la tabla. Revelar las soluciones al final. Si no da tiempo, queda como tarea.">
+  <h2>✍️ Tu turno · Resuelve en el cuaderno</h2>
+  <div class="grid2 s">
+    <div id="c-reto"></div>
+    <div>
+      <div class="caja">
+        <p><b>Datos:</b> E₁ = 9 V · E₂ = 5 V · R₁ = 1 kΩ · R₂ = 3 kΩ · R₃ = 2 kΩ</p>
+        <p>Sigue los 6 pasos y completa la tabla de resultados.</p>
+      </div>
+      <div class="caja paso">
+        <p class="eq">Malla 1: 9 = 3I₁ − 2I₂</p>
+        <p class="eq">Malla 2: 5 = −2I₁ + 5I₂</p>
+      </div>
+      <div class="caja clave paso">
+        <p class="eq"><b>I₁ = 5 mA · I₂ = 3 mA · I₃ = 2 mA</b> (de A a B)</p>
+        <p class="eq">Comprobación malla 1: 1·5 + 2·2 = 9 V ✓</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 · RESUMEN -->
+<section class="slide" data-notas="<b>2 min.</b> Cierre. Próxima clase: más circuitos de dos mallas, una pila en la rama central (como en el examen) y resistencias en la rama superior.">
+  <h2>Para llevarte</h2>
+  <div class="grid2">
+    <div>
+      <div class="caja ley"><p><b>1.ª ley (nudos):</b> Σ I<sub>entran</sub> = Σ I<sub>salen</sub></p></div>
+      <div class="caja ley"><p><b>2.ª ley (mallas):</b> Σ E = Σ I · R</p></div>
+      <div class="caja ojo">
+        <p>Pila recorrida de − a + → <b>suma</b>. De + a − → <b>resta</b>.</p>
+        <p>Resistencia compartida → <b>R · (I<sub>propia</sub> − I<sub>vecina</sub>)</b></p>
+        <p>Intensidad negativa → mismo valor, <b>sentido contrario</b>.</p>
+      </div>
+    </div>
+    <div>
+      <div class="caja clave">
+        <h3>Para el cuaderno</h3>
+        <ul>
+          <li>Definiciones de nudo, rama y malla con un dibujo.</li>
+          <li>Las dos leyes con su fórmula.</li>
+          <li>El método en 6 pasos.</li>
+          <li>El problema resuelto y el de «Tu turno» con su tabla.</li>
+        </ul>
+      </div>
+      <div class="caja"><p>📅 <b>Próxima clase:</b> más circuitos de dos mallas, con una pila en la rama central y resistencias en la rama superior, como en el examen.</p></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<nav class="pie">
+  <button id="btnAnt">← Anterior</button>
+  <span id="infoPaso"></span>
+  <button id="btnSig">Siguiente →</button>
+</nav>
+
+<div class="notas" id="notas"><h4>📝 Notas del profesor</h4><div id="txtNotas"></div></div>
+
+<script>
+/* =================== DIBUJO DE CIRCUITOS (SVG) =================== */
+const W = 'stroke="#1d2533" stroke-width="3" fill="none" stroke-linecap="round"';
+const LX = 170, MX = 420, RX = 670, TY = 70, BY = 350;
+
+function pilaV(x, y, plusArriba, etiqueta, ladoIzq){
+  // pila sobre un cable vertical: placa larga (+) y corta y gruesa (−)
+  const yL = plusArriba ? y - 8 : y + 8, yC = plusArriba ? y + 8 : y - 8;
+  const tx = ladoIzq ? x - 30 : x + 30, anc = ladoIzq ? 'end' : 'start';
+  return `<rect x="${x-26}" y="${y-16}" width="52" height="32" fill="#fff"/>
+    <line x1="${x-24}" y1="${yL}" x2="${x+24}" y2="${yL}" stroke="#1d2533" stroke-width="3"/>
+    <line x1="${x-12}" y1="${yC}" x2="${x+12}" y2="${yC}" stroke="#1d2533" stroke-width="7"/>
+    <text x="${x + (ladoIzq ? 30 : -30)}" y="${yL + 6}" font-size="20" font-weight="700" text-anchor="middle" fill="#c0392b">+</text>
+    <text x="${tx}" y="${y+7}" font-size="20" text-anchor="${anc}" font-weight="600">${etiqueta}</text>`;
+}
+function resV(x, y, etiqueta, ladoIzq){
+  const tx = ladoIzq ? x - 22 : x + 22, anc = ladoIzq ? 'end' : 'start';
+  return `<rect x="${x-13}" y="${y-34}" width="26" height="68" fill="#fff" stroke="#1d2533" stroke-width="3"/>
+    <text x="${tx}" y="${y+7}" font-size="20" text-anchor="${anc}" font-weight="600">${etiqueta}</text>`;
+}
+function flechaMalla(cx, cy, color, txt){
+  const r = 42;
+  return `<path d="M ${cx + r*Math.cos(-2.4)} ${cy + r*Math.sin(-2.4)} A ${r} ${r} 0 1 1 ${cx + r*Math.cos(2.0)} ${cy + r*Math.sin(2.0)}"
+      fill="none" stroke="${color}" stroke-width="4" marker-end="url(#pf-${color.replace('#','')})"/>
+    <text x="${cx}" y="${cy+8}" font-size="24" font-weight="800" text-anchor="middle" fill="${color}">${txt}</text>`;
+}
+function flechaRama(x, y, abajo, color, txt, izq){
+  const d = abajo ? 1 : -1;
+  return `<polygon points="${x-11},${y - 10*d} ${x+11},${y - 10*d} ${x},${y + 12*d}" fill="${color}"/>
+    <text x="${izq ? x - 18 : x + 18}" y="${y+7}" font-size="21" font-weight="800" text-anchor="${izq ? 'end' : 'start'}" fill="${color}">${txt}</text>`;
+}
+function marcadores(){
+  return ['#2c5aa0','#2e8b57','#7b3fa0','#d9822b','#c0392b'].map(c =>
+    `<marker id="pf-${c.slice(1)}" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('');
+}
+
+/* Circuito de tres ramas: izquierda (E1 + R1), central (R3, opcional pila), derecha (R2 + E2) */
+function circuito(o){
+  let s = `<svg class="circ" viewBox="0 0 840 420" xmlns="http://www.w3.org/2000/svg"><defs>${marcadores()}</defs>`;
+  // resaltados de ramas
+  s += `<g class="hl hl-ramas" opacity=".28" stroke-width="16" fill="none" stroke-linejoin="round">
+      <polyline points="${MX},${TY} ${LX},${TY} ${LX},${BY} ${MX},${BY}" stroke="#2c5aa0"/>
+      <polyline points="${MX},${TY} ${MX},${BY}" stroke="#2e8b57"/>
+      <polyline points="${MX},${TY} ${RX},${TY} ${RX},${BY} ${MX},${BY}" stroke="#7b3fa0"/></g>`;
+  s += `<g class="hl hl-ramas" font-size="19" font-weight="800">
+      <text x="${(LX+MX)/2}" y="${TY-14}" text-anchor="middle" fill="#2c5aa0">rama 1</text>
+      <text x="${MX+14}" y="${BY-16}" fill="#2e8b57">rama 3</text>
+      <text x="${(MX+RX)/2}" y="${TY-14}" text-anchor="middle" fill="#7b3fa0">rama 2</text></g>`;
+  // recorrido de cada malla
+  s += `<g class="hl hl-m1"><rect x="${LX+14}" y="${TY+14}" width="${MX-LX-28}" height="${BY-TY-28}" rx="14" fill="rgba(44,90,160,.08)" stroke="#2c5aa0" stroke-width="3" stroke-dasharray="9 7"/></g>`;
+  s += `<g class="hl hl-m2"><rect x="${MX+14}" y="${TY+14}" width="${RX-MX-28}" height="${BY-TY-28}" rx="14" fill="rgba(46,139,87,.08)" stroke="#2e8b57" stroke-width="3" stroke-dasharray="9 7"/></g>`;
+  // cables
+  s += `<polyline points="${LX},${TY} ${RX},${TY} ${RX},${BY} ${LX},${BY} ${LX},${TY}" ${W}/><line x1="${MX}" y1="${TY}" x2="${MX}" y2="${BY}" ${W}/>`;
+  // componentes
+  s += resV(LX, 150, o.R1, true) + pilaV(LX, 265, o.E1up, o.E1, true);
+  s += resV(MX, o.E3 ? 160 : 210, o.R3, false);
+  if (o.E3) s += pilaV(MX, 275, o.E3up, o.E3, false);
+  s += resV(RX, 150, o.R2, false) + pilaV(RX, 265, o.E2up, o.E2, false);
+  // nudos
+  s += `<circle cx="${MX}" cy="${TY}" r="6" fill="#1d2533"/><circle cx="${MX}" cy="${BY}" r="6" fill="#1d2533"/>`;
+  s += `<g class="hl hl-nudos"><circle class="pulso" cx="${MX}" cy="${TY}" r="15" fill="none" stroke="#c0392b" stroke-width="4"/>
+      <circle class="pulso" cx="${MX}" cy="${BY}" r="15" fill="none" stroke="#c0392b" stroke-width="4"/>
+      <text x="${MX}" y="${TY-22}" font-size="24" font-weight="800" text-anchor="middle" fill="#c0392b">A</text>
+      <text x="${MX}" y="${BY+38}" font-size="24" font-weight="800" text-anchor="middle" fill="#c0392b">B</text></g>`;
+  s += `<g class="hl hl-nA"><circle class="pulso" cx="${MX}" cy="${TY}" r="15" fill="none" stroke="#c0392b" stroke-width="4"/>
+      <text x="${MX}" y="${TY-22}" font-size="24" font-weight="800" text-anchor="middle" fill="#c0392b">A</text></g>`;
+  // mallas
+  s += `<g class="hl hl-mallas">${flechaMalla((LX+MX)/2, (TY+BY)/2 + 10, '#d9822b', 'I₁')}${flechaMalla((MX+RX)/2, (TY+BY)/2 + 10, '#d9822b', 'I₂')}</g>`;
+  // solución: intensidades de rama
+  if (o.sol){
+    s += `<g class="hl hl-sol">
+      ${flechaRama(LX, 205, false, '#2c5aa0', o.sol[0], false)}
+      ${flechaRama(MX, 300, true, '#2e8b57', o.sol[2], false)}
+      ${flechaRama(RX, 205, true, '#7b3fa0', o.sol[1], true)}</g>`;
+  }
+  return s + '</svg>';
+}
+
+function unaMalla(){
+  return `<svg class="circ" viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg">
+    <rect x="110" y="60" width="540" height="220" ${W}/>
+    ${pilaV(110, 170, true, '9 V', true)}
+    ${pilaV(650, 170, false, '3 V', false)}
+    <rect x="250" y="47" width="80" height="26" fill="#fff" stroke="#1d2533" stroke-width="3"/><text x="290" y="35" font-size="20" text-anchor="middle" font-weight="600">2 kΩ</text>
+    <rect x="430" y="47" width="80" height="26" fill="#fff" stroke="#1d2533" stroke-width="3"/><text x="470" y="35" font-size="20" text-anchor="middle" font-weight="600">1 kΩ</text>
+    <rect x="340" y="267" width="80" height="26" fill="#fff" stroke="#1d2533" stroke-width="3"/><text x="380" y="318" font-size="20" text-anchor="middle" font-weight="600">3 kΩ</text>
+  </svg>`;
+}
+
+function nudo(){
+  const c = '#2c5aa0', o = '#d9822b';
+  return `<svg class="circ" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg">
+    <line x1="60" y1="150" x2="260" y2="150" ${W}/><line x1="260" y1="30" x2="260" y2="150" ${W}/>
+    <line x1="260" y1="150" x2="460" y2="150" ${W}/><line x1="260" y1="150" x2="260" y2="270" ${W}/>
+    <circle cx="260" cy="150" r="9" fill="#1d2533"/>
+    <polygon points="150,140 150,160 172,150" fill="${c}"/><text x="110" y="132" font-size="22" font-weight="800" fill="${c}">5 mA</text>
+    <polygon points="250,80 270,80 260,102" fill="${c}"/><text x="278" y="80" font-size="22" font-weight="800" fill="${c}">3 mA</text>
+    <polygon points="350,140 350,160 372,150" fill="${o}"/><text x="330" y="132" font-size="22" font-weight="800" fill="${o}">2 mA</text>
+    <polygon points="250,210 270,210 260,232" fill="${o}"/><text x="278" y="232" font-size="22" font-weight="800" fill="${o}">I = ?</text>
+  </svg>`;
+}
+
+function signos(){
+  const pila = (x) => `<rect x="${x-12}" y="22" width="24" height="44" fill="#fff"/>
+     <line x1="${x-6}" y1="32" x2="${x-6}" y2="56" stroke="#1d2533" stroke-width="6"/>
+     <line x1="${x+6}" y1="22" x2="${x+6}" y2="66" stroke="#1d2533" stroke-width="3"/>
+     <text x="${x-22}" y="20" font-size="18" font-weight="800" fill="#1d2533">−</text><text x="${x+12}" y="20" font-size="18" font-weight="800" fill="#c0392b">+</text>`;
+  return `<svg viewBox="0 0 640 190" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg"><defs>${marcadores()}</defs>
+    <line x1="30" y1="44" x2="330" y2="44" ${W}/>${pila(180)}
+    <line x1="40" y1="78" x2="306" y2="78" stroke="#2e8b57" stroke-width="4"/><polygon points="304,70 322,78 304,86" fill="#2e8b57"/>
+    <text x="350" y="60" font-size="22" font-weight="800" fill="#2e8b57">entro por − → +E</text>
+    <line x1="30" y1="134" x2="330" y2="134" ${W}/>
+    <g transform="translate(0,90)">${pila(180)}</g>
+    <line x1="320" y1="168" x2="54" y2="168" stroke="#c0392b" stroke-width="4"/><polygon points="56,160 38,168 56,176" fill="#c0392b"/>
+    <text x="350" y="150" font-size="22" font-weight="800" fill="#c0392b">entro por + → −E</text>
+  </svg>`;
+}
+
+const PROB = {R1:'R₁ = 2 kΩ', R2:'R₂ = 3 kΩ', R3:'R₃ = 4 kΩ', E1:'E₁ = 12 V', E1up:true, E2:'E₂ = 5 V', E2up:false};
+document.getElementById('c-intro').innerHTML = circuito(PROB);
+document.getElementById('c-partes').innerHTML = circuito(PROB).replace('class="circ"', 'class="circ" id="svg-c-partes"');
+document.getElementById('c-una').innerHTML = unaMalla();
+document.getElementById('c-tres').innerHTML = circuito({R1:'4 kΩ', R2:'5 kΩ', R3:'10 kΩ', E1:'10 V', E1up:true, E2:'5 V', E2up:true, E3:'20 V', E3up:true});
+document.getElementById('c-nudo').innerHTML = nudo();
+document.getElementById('c-signos').innerHTML = signos();
+document.getElementById('c-prob').innerHTML = circuito(PROB).replace('class="circ"', 'class="circ" id="svg-c-prob"');
+document.getElementById('c-prob2').innerHTML = circuito(PROB).replace('class="circ"', 'class="circ" id="svg-c-prob2"');
+document.getElementById('c-prob3').innerHTML = circuito(Object.assign({sol:['I₁ = 4 mA','I₂ = 3 mA','I₃ = 1 mA']}, PROB)).replace('class="circ"', 'class="circ" id="svg-c-prob3"');
+document.getElementById('c-neg').innerHTML = circuito({R1:'R₁ = 2 kΩ', R2:'R₂ = 3 kΩ', R3:'R₃ = 4 kΩ', E1:'E₁ = 10 V', E1up:true, E2:'E₂ = 11 V', E2up:true}).replace('class="circ"', 'class="circ show-mallas"');
+document.getElementById('c-reto').innerHTML = circuito({R1:'R₁ = 1 kΩ', R2:'R₂ = 3 kΩ', R3:'R₃ = 2 kΩ', E1:'E₁ = 9 V', E1up:true, E2:'E₂ = 5 V', E2up:false}).replace('class="circ"', 'class="circ show-mallas"');
+
+/* =================== PRESENTACIÓN =================== */
+const slides = [...document.querySelectorAll('section.slide')];
+let iSlide = 0, iPaso = 0, inicio = null;
+
+function pasosDe(s){ return [...s.querySelectorAll('.paso')]; }
+
+function pintar(){
+  slides.forEach((s, k) => s.classList.toggle('activa', k === iSlide));
+  const s = slides[iSlide], ps = pasosDe(s);
+  ps.forEach((p, k) => p.classList.toggle('ver', k < iPaso));
+  // resaltados del circuito según los pasos visibles
+  const idSvg = s.dataset.svg;
+  if (idSvg){
+    const svg = document.getElementById('svg-' + idSvg);
+    if (svg){
+      const hls = new Set();
+      ps.forEach((p, k) => { if (k < iPaso && p.dataset.hl) hls.add(p.dataset.hl); });
+      // en cada momento se muestra solo el último resaltado (y la solución se acumula)
+      const lista = ps.filter((p, k) => k < iPaso && p.dataset.hl).map(p => p.dataset.hl);
+      const ultimo = lista[lista.length - 1];
+      svg.setAttribute('class', 'circ' + (ultimo ? ' show-' + ultimo : '') + (idSvg === 'c-prob2' ? ' show-mallas' : ''));
+    }
+  }
+  document.getElementById('barra').style.width = ((iSlide + 1) / slides.length * 100) + '%';
+  const faltan = ps.length - iPaso;
+  document.getElementById('infoPaso').textContent = `Diapositiva ${iSlide + 1} de ${slides.length}` + (faltan > 0 ? ` · quedan ${faltan} pasos` : '');
+  document.getElementById('txtNotas').innerHTML = s.dataset.notas || '';
+  document.getElementById('btnAnt').disabled = iSlide === 0 && iPaso === 0;
+  document.getElementById('btnSig').textContent = faltan > 0 ? 'Siguiente paso →' : (iSlide < slides.length - 1 ? 'Siguiente diapositiva →' : 'Fin');
+}
+function siguiente(){
+  if (!inicio) inicio = Date.now();
+  const n = pasosDe(slides[iSlide]).length;
+  if (iPaso < n) iPaso++;
+  else if (iSlide < slides.length - 1){ iSlide++; iPaso = 0; }
+  pintar();
+}
+function anterior(){
+  if (iPaso > 0) iPaso--;
+  else if (iSlide > 0){ iSlide--; iPaso = pasosDe(slides[iSlide]).length; }
+  pintar();
+}
+document.getElementById('btnSig').addEventListener('click', siguiente);
+document.getElementById('btnAnt').addEventListener('click', anterior);
+document.getElementById('btnNotas').addEventListener('click', () => document.getElementById('notas').classList.toggle('ver'));
+document.getElementById('btnPantalla').addEventListener('click', pantalla);
+function pantalla(){
+  try{
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+    else document.exitFullscreen();
+  }catch(e){}
+}
+document.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('.fe-modal')) return;
+  if (['ArrowRight','PageDown',' ','Enter'].includes(e.key)){ e.preventDefault(); siguiente(); }
+  else if (['ArrowLeft','PageUp','Backspace'].includes(e.key)){ e.preventDefault(); anterior(); }
+  else if (e.key === 'n' || e.key === 'N') document.getElementById('notas').classList.toggle('ver');
+  else if (e.key === 'f' || e.key === 'F') pantalla();
+});
+setInterval(() => {
+  if (!inicio) return;
+  const t = Math.floor((Date.now() - inicio) / 1000);
+  document.getElementById('reloj').textContent = '⏱ ' + String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+}, 1000);
+pintar();
+</script>
+<style>
+.fe-foot{display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 16px 26px;text-align:center}
+.fe-seal{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid transparent;border-radius:999px;
+  padding:6px 14px;cursor:pointer;font:inherit;font-size:.86rem;color:var(--navy,#16365c);opacity:.82;transition:opacity .2s,border-color .2s,background .2s}
+.fe-seal:hover{opacity:1;border-color:var(--line,#c9d6e3);background:rgba(22,54,92,.04)}
+.fe-seal:focus-visible{outline:3px solid var(--orange,#e8710a);outline-offset:2px;opacity:1}
+.fe-cross{font-size:1.05rem;line-height:1;color:var(--orange,#e8710a);font-family:"Segoe UI Symbol","Noto Sans Symbols","DejaVu Sans",serif}
+.fe-seal i{font-style:italic;letter-spacing:.01em}
+.fe-copy{font-size:.78rem;color:var(--muted,#5b6876)}
+.fe-copy:empty{display:none}
+.fe-back{position:fixed;inset:0;z-index:1000;background:rgba(14,30,52,.55);display:flex;align-items:center;justify-content:center;padding:16px;
+  opacity:0;transition:opacity .2s}
+.fe-back[hidden]{display:none}
+.fe-back.on{opacity:1}
+.fe-modal{position:relative;background:#fff;color:#1d2733;max-width:560px;width:100%;max-height:calc(100vh - 32px);overflow:auto;
+  border-radius:16px;border-top:6px solid var(--orange,#e8710a);box-shadow:0 18px 50px rgba(0,0,0,.28);padding:28px 26px 22px;
+  transform:translateY(8px);transition:transform .2s;line-height:1.6}
+.fe-back.on .fe-modal{transform:none}
+.fe-modal h2{margin:0 36px 14px 0;font-size:1.3rem;color:var(--navy,#16365c);font-family:var(--font-head,inherit);display:flex;gap:10px;align-items:baseline}
+.fe-modal h2 .fe-cross{font-size:1.35rem}
+.fe-modal p{margin:0 0 12px}
+.fe-modal blockquote{margin:16px 0 0;padding:10px 14px;border-left:4px solid var(--orange,#e8710a);background:rgba(232,113,10,.07);border-radius:0 10px 10px 0}
+.fe-modal blockquote p{margin:0;font-style:italic}
+.fe-modal blockquote cite{display:block;margin-top:4px;font-style:normal;font-size:.86rem;font-weight:600;color:var(--navy,#16365c)}
+.fe-modal blockquote + blockquote{margin-top:10px}
+.fe-x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line,#c9d6e3);background:#fff;
+  font-size:1.3rem;line-height:1;cursor:pointer;color:var(--navy,#16365c)}
+.fe-x:hover{background:rgba(22,54,92,.06)}
+.fe-x:focus-visible,.fe-ok:focus-visible{outline:3px solid var(--orange,#e8710a);outline-offset:2px}
+.fe-actions{display:flex;justify-content:flex-end;margin-top:18px}
+.fe-ok{border:0;border-radius:10px;background:var(--navy,#16365c);color:#fff;font:inherit;font-weight:600;padding:9px 18px;cursor:pointer}
+.fe-sign{margin-top:14px;font-size:.84rem;color:var(--muted,#5b6876)}
+.fe-sign:empty{display:none}
+@media (max-width:520px){.fe-modal{padding:24px 18px 18px;border-radius:14px}.fe-modal h2{font-size:1.15rem}}
+@media (prefers-reduced-motion:reduce){.fe-back,.fe-modal{transition:none}}
+@media print{.fe-foot,.fe-back{display:none!important}}
+</style>
+<div class="fe-foot">
+  <button type="button" class="fe-seal" id="feSeal" aria-haspopup="dialog" aria-controls="feBack">
+    <span class="fe-cross" aria-hidden="true">✝</span><i>Una inspiración, un don y un servicio</i>
+  </button>
+  <div class="fe-copy" id="feCopy">© 2026 Jesús · Todos los derechos reservados</div>
+</div>
+<div class="fe-back" id="feBack" hidden="">
+  <div class="fe-modal" role="dialog" aria-modal="true" aria-labelledby="feTitle" tabindex="-1">
+    <button type="button" class="fe-x" id="feX" aria-label="Cerrar">×</button>
+    <h2 id="feTitle"><span class="fe-cross" aria-hidden="true">✝</span><span>Una inspiración, un don y un servicio</span></h2>
+    <p>Reconozco en Dios el origen de mis talentos, de mi creatividad y de la inspiración que me impulsa a desarrollar estas herramientas.</p>
+    <p>Con gratitud al Señor, pongo mi trabajo y sus frutos al servicio de los demás, con el deseo de facilitar tareas, resolver necesidades y contribuir, aunque sea modestamente, a mejorar la vida de las personas.</p>
+    <p>A Él ofrezco este trabajo, con sus aciertos, sus limitaciones y todo lo que aún queda por aprender y mejorar.</p>
+    <blockquote><p>«Todo buen regalo y todo don perfecto viene de arriba».</p><cite>Santiago 1,17</cite></blockquote>
+    <blockquote><p>«Poned al servicio de los demás el carisma que cada uno ha recibido».</p><cite>1 Pedro 4,10</cite></blockquote>
+    <div class="fe-sign">— Jesús</div>
+    <div class="fe-actions"><button type="button" class="fe-ok" id="feOk">Cerrar</button></div>
+  </div>
+</div>
+<script>
+(function(){
+  var seal=document.getElementById("feSeal"), back=document.getElementById("feBack");
+  if(!seal||!back) return;
+  var box=back.querySelector(".fe-modal"), last=null, prevOverflow="";
+  function focusables(){ return Array.prototype.filter.call(box.querySelectorAll("button,[href],input,select,textarea,[tabindex]:not([tabindex='-1'])"),function(e){return !e.disabled&&e.offsetParent!==null;}); }
+  function onKey(e){
+    if(e.key==="Escape"||e.key==="Esc"){ e.preventDefault(); e.stopPropagation(); close(); return; }
+    if(e.key==="Tab"){ var f=focusables(); if(!f.length) return; var a=f[0], z=f[f.length-1];
+      if(e.shiftKey && (document.activeElement===a||document.activeElement===box)){ e.preventDefault(); z.focus(); }
+      else if(!e.shiftKey && document.activeElement===z){ e.preventDefault(); a.focus(); } }
+  }
+  function open(){
+    last=document.activeElement; back.hidden=false; prevOverflow=document.body.style.overflow; document.body.style.overflow="hidden";
+    requestAnimationFrame(function(){ back.classList.add("on"); });
+    document.addEventListener("keydown",onKey,true); document.getElementById("feX").focus();
+  }
+  function close(){
+    if(back.hidden) return;
+    back.classList.remove("on"); back.hidden=true; document.body.style.overflow=prevOverflow;
+    document.removeEventListener("keydown",onKey,true);
+    if(last&&last.focus) last.focus(); else seal.focus();
+  }
+  seal.addEventListener("click",open);
+  document.getElementById("feX").addEventListener("click",close);
+  document.getElementById("feOk").addEventListener("click",close);
+  back.addEventListener("click",function(e){ if(e.target===back) close(); });
+})();
+</script>
+</body>
+</html>
